@@ -25,12 +25,20 @@ export default function App() {
   });
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isSecretMenuOpen, setIsSecretMenuOpen] = useState(false);
-  const [customText, setCustomText] = useState('');
   const [isCustomMode, setIsCustomMode] = useState(() => {
     try {
       return window.localStorage.getItem(CUSTOM_MODE_STORAGE_KEY) === '1';
     } catch {
       return false;
+    }
+  });
+  const [customText, setCustomText] = useState(() => {
+    try {
+      const isEnabled = window.localStorage.getItem(CUSTOM_MODE_STORAGE_KEY) === '1';
+      if (!isEnabled) return '';
+      return window.localStorage.getItem(CUSTOM_QUEUE_STORAGE_KEY) ?? '';
+    } catch {
+      return '';
     }
   });
 
@@ -62,16 +70,6 @@ export default function App() {
       // Ignore storage failures (private mode, blocked storage).
     }
   }, [customText, isCustomMode]);
-
-  useEffect(() => {
-    if (!isCustomMode) return;
-    try {
-      const stored = window.localStorage.getItem(CUSTOM_QUEUE_STORAGE_KEY);
-      if (stored) setCustomText(stored);
-    } catch {
-      // Ignore storage failures (private mode, blocked storage).
-    }
-  }, [isCustomMode]);
 
   const {
     reelItems,
