@@ -9,7 +9,7 @@ import { buildSpinTrack, pickFinalWinner } from '../utils/nameUtils.js';
 const CONFETTI_DURATION_MS = 2600;
 const SPIN_DURATION_MS = 3600;
 
-export default function usePickerMachine({ namesList, riggedQueue, onConsumeRiggedQueue }) {
+export default function usePickerMachine({ namesList, customQueue, onConsumeCustomQueue }) {
   const [currentLabel, setCurrentLabel] = useState(DEFAULT_REEL_LABEL);
   const [reelItems, setReelItems] = useState([DEFAULT_REEL_LABEL]);
   const [reelPosition, setReelPosition] = useState(0);
@@ -58,7 +58,7 @@ export default function usePickerMachine({ namesList, riggedQueue, onConsumeRigg
     setIsCelebrating(false);
   };
 
-  const canSpin = namesList.length > 0 || riggedQueue.length > 0;
+  const canSpin = namesList.length > 0 || customQueue.length > 0;
 
   const pickWinner = () => {
     if (!canSpin) {
@@ -69,10 +69,10 @@ export default function usePickerMachine({ namesList, riggedQueue, onConsumeRigg
       return;
     }
 
-    const { winner: finalWinner, remainingRiggedQueue } = pickFinalWinner({ namesList, riggedQueue });
+    const { winner: finalWinner, remainingCustomQueue } = pickFinalWinner({ namesList, customQueue });
     if (!finalWinner) return;
 
-    onConsumeRiggedQueue(remainingRiggedQueue);
+    onConsumeCustomQueue(remainingCustomQueue);
     setIsPicking(true);
     setIsSpinning(true);
     setIsCelebrating(false);

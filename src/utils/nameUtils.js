@@ -12,17 +12,17 @@ export function getRandomItem(items) {
   return items[Math.floor(Math.random() * items.length)];
 }
 
-export function pickFinalWinner({ namesList, riggedQueue }) {
-  if (riggedQueue.length > 0) {
+export function pickFinalWinner({ namesList, customQueue }) {
+  if (customQueue.length > 0) {
     return {
-      winner: riggedQueue[0],
-      remainingRiggedQueue: riggedQueue.slice(1),
+      winner: customQueue[0],
+      remainingCustomQueue: customQueue.slice(1),
     };
   }
 
   return {
     winner: getRandomItem(namesList),
-    remainingRiggedQueue: riggedQueue,
+    remainingCustomQueue: customQueue,
   };
 }
 

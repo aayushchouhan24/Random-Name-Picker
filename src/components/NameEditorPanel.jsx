@@ -1,6 +1,6 @@
 import { ListOrdered, Trash2, UserRoundPlus } from 'lucide-react';
 
-export default function NameEditorPanel({ isOpen, isPicking, namesCount, namesText, onChange, onClear, }) {
+export default function NameEditorPanel({ isOpen, isPicking, namesText, onChange, onClear, }) {
   return (
     <aside
       className={`editor-panel fixed inset-y-0 left-0 z-30 flex w-full max-w-[460px] flex-col transition-transform duration-300 lg:static lg:z-0 lg:w-auto lg:max-w-none lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
@@ -11,7 +11,6 @@ export default function NameEditorPanel({ isOpen, isPicking, namesCount, namesTe
           <ListOrdered className="h-6 w-6" strokeWidth={3} />
           <h2 className="panel-title text-[2rem]">Students</h2>
         </div>
-        <div className="count-badge">{namesCount}</div>
       </div>
 
       <div className="editor-body">

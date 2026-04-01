@@ -1,11 +1,11 @@
 export default function SecretRigModal({
   isOpen,
-  isRiggedMode,
-  riggedText,
+  isCustomMode,
+  customText,
   onChange,
   onClear,
   onClose,
-  onToggleRiggedMode,
+  onToggleCustomMode,
 }) {
   if (!isOpen) return null;
 
@@ -14,12 +14,12 @@ export default function SecretRigModal({
       <div className="rig-modal-panel flex max-h-[90vh] w-full max-w-xl flex-col gap-5 px-6 py-6">
         <div>
           <p className="eyebrow mb-2 text-[11px]">Hidden control</p>
-          <h3 className="panel-title text-3xl md:text-4xl">Rigged winners queue</h3>
+          <h3 className="panel-title text-3xl md:text-4xl">Custom winners queue</h3>
           <p className="mt-2 text-sm font-medium text-slate-700">
             Names here win in order before the random pool is used.
           </p>
           <p className="mt-2 text-sm font-black uppercase tracking-wide text-slate-900">
-            Rigged mode: {isRiggedMode ? 'Enabled' : 'Disabled'}
+            Custom mode: {isCustomMode ? 'Enabled' : 'Disabled'}
           </p>
         </div>
 
@@ -27,16 +27,16 @@ export default function SecretRigModal({
           className="editor-textarea min-h-[220px]"
           onChange={(event) => onChange(event.target.value)}
           placeholder="Enter one name per line..."
-          value={riggedText}
+          value={customText}
         />
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <button
-            className={`${isRiggedMode ? 'accent-button' : 'secondary-button'} flex-1`}
-            onClick={onToggleRiggedMode}
+            className={`${isCustomMode ? 'accent-button' : 'secondary-button'} flex-1`}
+            onClick={onToggleCustomMode}
             type="button"
           >
-            {isRiggedMode ? 'Disable rigged mode' : 'Enable rigged mode'}
+            {isCustomMode ? 'Disable custom mode' : 'Enable custom mode'}
           </button>
           <button className="secondary-button flex-1" onClick={onClear} type="button">
             Clear queue

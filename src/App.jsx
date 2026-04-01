@@ -11,8 +11,8 @@ import { parseNameList } from './utils/nameUtils.js';
 import './styles/app.css';
 
 const NAMES_STORAGE_KEY = 'random-name-picker:names';
-const RIGGED_QUEUE_STORAGE_KEY = 'random-name-picker:rigged-queue';
-const RIGGED_MODE_STORAGE_KEY = 'random-name-picker:rigged-mode';
+const CUSTOM_QUEUE_STORAGE_KEY = 'random-name-picker:custom-queue';
+const CUSTOM_MODE_STORAGE_KEY = 'random-name-picker:custom-mode';
 
 export default function App() {
   const [namesText, setNamesText] = useState(() => {
@@ -25,24 +25,18 @@ export default function App() {
   });
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isSecretMenuOpen, setIsSecretMenuOpen] = useState(false);
-  const [riggedText, setRiggedText] = useState(() => {
+  const [customText, setCustomText] = useState('');
+  const [isCustomMode, setIsCustomMode] = useState(() => {
     try {
-      return window.localStorage.getItem(RIGGED_QUEUE_STORAGE_KEY) ?? '';
-    } catch {
-      return '';
-    }
-  });
-  const [isRiggedMode, setIsRiggedMode] = useState(() => {
-    try {
-      return window.localStorage.getItem(RIGGED_MODE_STORAGE_KEY) === '1';
+      return window.localStorage.getItem(CUSTOM_MODE_STORAGE_KEY) === '1';
     } catch {
       return false;
     }
   });
 
   const namesList = useMemo(() => parseNameList(namesText), [namesText]);
-  const riggedQueue = useMemo(() => parseNameList(riggedText), [riggedText]);
-  const activeRiggedQueue = isRiggedMode ? riggedQueue : [];
+  const customQueue = useMemo(() => parseNameList(customText), [customText]);
+  const activeCustomQueue = isCustomMode ? customQueue : [];
 
   useEffect(() => {
     try {
@@ -54,19 +48,30 @@ export default function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(RIGGED_QUEUE_STORAGE_KEY, riggedText);
+      window.localStorage.setItem(CUSTOM_MODE_STORAGE_KEY, isCustomMode ? '1' : '0');
     } catch {
       // Ignore storage failures (private mode, blocked storage).
     }
-  }, [riggedText]);
+  }, [isCustomMode]);
 
   useEffect(() => {
+    if (!isCustomMode) return;
     try {
-      window.localStorage.setItem(RIGGED_MODE_STORAGE_KEY, isRiggedMode ? '1' : '0');
+      window.localStorage.setItem(CUSTOM_QUEUE_STORAGE_KEY, customText);
     } catch {
       // Ignore storage failures (private mode, blocked storage).
     }
-  }, [isRiggedMode]);
+  }, [customText, isCustomMode]);
+
+  useEffect(() => {
+    if (!isCustomMode) return;
+    try {
+      const stored = window.localStorage.getItem(CUSTOM_QUEUE_STORAGE_KEY);
+      if (stored) setCustomText(stored);
+    } catch {
+      // Ignore storage failures (private mode, blocked storage).
+    }
+  }, [isCustomMode]);
 
   const {
     reelItems,
@@ -80,10 +85,10 @@ export default function App() {
     resetPicker,
   } = usePickerMachine({
     namesList,
-    riggedQueue: activeRiggedQueue,
-    onConsumeRiggedQueue(nextQueue) {
-      if (!isRiggedMode) return;
-      setRiggedText(nextQueue.join('\n'));
+    customQueue: activeCustomQueue,
+    onConsumeCustomQueue(nextQueue) {
+      if (!isCustomMode) return;
+      setCustomText(nextQueue.join('\n'));
     },
   });
 
@@ -103,12 +108,12 @@ export default function App() {
       <ConfettiLayer active={isCelebrating} />
       <SecretRigModal
         isOpen={isSecretMenuOpen}
-        isRiggedMode={isRiggedMode}
-        riggedText={riggedText}
+        isCustomMode={isCustomMode}
+        customText={customText}
         onClose={() => setIsSecretMenuOpen(false)}
-        onChange={setRiggedText}
-        onClear={() => setRiggedText('')}
-        onToggleRiggedMode={() => setIsRiggedMode((prev) => !prev)}
+        onChange={setCustomText}
+        onClear={() => setCustomText('')}
+        onToggleCustomMode={() => setIsCustomMode((prev) => !prev)}
       />
 
       <div className="relative z-10 flex min-h-screen flex-col">
@@ -125,7 +130,7 @@ export default function App() {
               namesText={namesText}
               onClear={handleClearNames}
               onChange={setNamesText}
-              riggedQueueCount={activeRiggedQueue.length}
+              customQueueCount={activeCustomQueue.length}
             />
             <PickerStage
               canSpin={canSpin}
